@@ -131,8 +131,8 @@ A colour is a palette index from 0 to 255, which follows the Kitty theme, or `"#
 | `slack` | macOS | Slack's badge | Open Slack |
 | `spaceman` | macOS | Spaceman workspaces of the display | |
 | `sway` | Linux | Sway workspaces of the display, and the binding mode | Switch to the workspace |
-| `volume` | macOS | Volume icon, and the battery level of a headset | Mute or unmute |
-| `volume PACTL` | Linux | Volume icon, needs `pactl` | Mute or unmute |
+| `volume` | macOS | Volume in six steps or muted, and the battery level of a headset | Mute or unmute |
+| `volume PACTL` | Linux | Volume in six steps or muted, needs `pactl` | Mute or unmute |
 | `vpn NAME` | macOS | Whether the VPN service NAME is connected | Connect or disconnect |
 | `vpn nordlayer` | Linux | Whether NordLayer is connected, and its gateway | |
 | `vpn mullvad` | Linux | Whether Mullvad is connected, and the place of its relay | Connect or disconnect |
