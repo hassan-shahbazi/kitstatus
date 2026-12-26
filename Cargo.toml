@@ -1,0 +1,12 @@
+[workspace]
+resolver = "2"
+members = ["bar", "module", "modules/*"]
+
+[workspace.dependencies]
+libc = "0.2"
+serde_json = "1"
+module = { path = "module" }
+
+[profile.release]
+lto = true
+codegen-units = 1

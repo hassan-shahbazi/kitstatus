@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Opens the bar in a panel per display: kitstatus [DIR]. DIR has config.json, panel.conf and Kitty's
+# *-theme.auto.conf files. It ends when the displays change, for a service to start it again.
+set -euo pipefail
+
+dir=${1:-${XDG_CONFIG_HOME:-$HOME/.config}/kitstatus}
+kitten=${KITTEN:-kitten}
+bar=$(dirname "$(readlink -f "$0")")/../libexec/kitstatus/bar
+# Clicks need no focus under Sway, where on-demand would take it from the window in use.
+focus=not-allowed
+if [[ $OSTYPE == darwin* ]]; then focus=on-demand; fi
+
+# On macOS Kitty checks a new panel's height against the cell height of the screen it opens on, which refuses
+# the configured height on a 1x display beside a 2x one. The bar finds a height that passes, and shrinks its
+# panel on the first resize.
+panel=$("$bar" --panel "$dir/config.json")
+read -r lines font <<< "$panel"
+
+# All panels share one Kitty process of their own: a process has one config, and the bar would end with the
+# terminals. $$ keeps new panels out of a Kitty that is still closing.
+while IFS= read -r output; do
+  if [[ -z $output || $output == $'\t'* ]]; then continue; fi # Wayland adds a description under each name
+  "$kitten" panel --single-instance --instance-group="kitstatus-$$" --wait-for-single-instance-window-close \
+    --output-name="$output" --lines="${lines}px" --edge=bottom --layer=top --focus-policy="$focus" \
+    --config="$dir/panel.conf" -o font_size="$font" "$bar" "$dir/config.json" "$output" < /dev/null &
+done < <("$kitten" panel --output-name list)
+wait
+exit 1 # every panel ended, so the service opens them again

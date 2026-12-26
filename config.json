@@ -1,0 +1,12 @@
+{
+  "left": [["sway"]],
+  "center": [["clock", "%a %Y-%m-%d - %H:%M"]],
+  "right": [["cpu"], ["memory"], ["disk", "/"], ["battery"]],
+  "resourcesFont": 13,
+  "height": 23,
+  "colors": {
+    "resources": null,
+    "warning": { "fg": 3, "bg": null },
+    "critical": { "fg": 1, "bg": null }
+  }
+}
