@@ -7,7 +7,7 @@ UNIT_DIR := $(PREFIX)/.config/systemd/user
 ifeq ($(shell uname),Darwin)
 OTHER := sway
 else
-OTHER := calendar display-lock mail slack spaceman vpn
+OTHER := calendar display-lock mail slack spaceman
 endif
 CRATES := --workspace $(addprefix --exclude ,$(OTHER))
 

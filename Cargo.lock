@@ -270,6 +270,7 @@ name = "vpn"
 version = "0.1.0"
 dependencies = [
  "module",
+ "serde_json",
 ]
 
 [[package]]

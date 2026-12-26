@@ -134,6 +134,9 @@ A colour is a palette index from 0 to 255, which follows the Kitty theme, or `"#
 | `volume` | macOS | Volume icon, and the battery level of a headset | Mute or unmute |
 | `volume PACTL` | Linux | Volume icon, needs `pactl` | Mute or unmute |
 | `vpn NAME` | macOS | Whether the VPN service NAME is connected | Connect or disconnect |
+| `vpn nordlayer` | Linux | Whether NordLayer is connected, and its gateway | |
+| `vpn mullvad` | Linux | Whether Mullvad is connected, and the place of its relay | Connect or disconnect |
+| `vpn tailscale` | Linux | Whether Tailscale is connected, and its exit node | Connect or disconnect |
 
 `GH`, `KITTEN` and `PACTL` are the paths of those programs. On Linux `docker` reads the rootless socket `$XDG_RUNTIME_DIR/docker.sock`.
 

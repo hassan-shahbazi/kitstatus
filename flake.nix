@@ -44,7 +44,6 @@
                 "mail"
                 "slack"
                 "spaceman"
-                "vpn"
               ]
           );
           cargoTestFlags = cargoBuildFlags;
