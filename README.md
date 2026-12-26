@@ -113,6 +113,7 @@ A colour is a palette index from 0 to 255, which follows the Kitty theme, or `"#
 | `agents KITTEN` | both | Working and blocked [kitcrew](https://github.com/hassan-shahbazi/kitcrew) masters | Focus the main Kitty |
 | `battery` | both | Battery percent and charging | |
 | `calendar` | macOS | Events left today | Open the next event |
+| `check SECONDS ICON COMMAND` | both | ICON in green while the shell command COMMAND succeeds, in red while it fails | |
 | `clock FORMAT` | both | Time in a strftime format | Open Calendar on macOS |
 | `command SECONDS SHOW [CLICK]` | both | First line that the shell command SHOW prints | Run the shell command CLICK |
 | `cpu` | both | CPU use | |
