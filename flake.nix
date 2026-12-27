@@ -36,7 +36,10 @@
           ]
           ++ map (crate: "--exclude=${crate}") (
             if pkgs.stdenv.hostPlatform.isDarwin then
-              [ "sway" ]
+              [
+                "scratchpad"
+                "sway"
+              ]
             else
               [
                 "calendar"

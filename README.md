@@ -128,6 +128,7 @@ A colour is a palette index from 0 to 255, which follows the Kitty theme, or `"#
 | `memory` | both | Memory in use | |
 | `pull-requests GH` | both | Your failed and ready pull requests on GitHub | Open the inbox |
 | `remote-control COMMAND` | both | State that `COMMAND status` prints: on, connecting, failed or off | Run `COMMAND toggle` |
+| `scratchpad [CLICK]` | Linux | Number of windows in the Sway scratchpad | Run the shell command CLICK |
 | `slack` | macOS | Slack's badge | Open Slack |
 | `spaceman` | macOS | Spaceman workspaces of the display | |
 | `sway` | Linux | Sway workspaces of the display, and the binding mode | Switch to the workspace |

@@ -175,6 +175,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "scratchpad"
+version = "0.1.0"
+dependencies = [
+ "module",
+ "serde_json",
+]
+
+[[package]]
 name = "serde"
 version = "1.0.230"
 source = "registry+https://github.com/rust-lang/crates.io-index"

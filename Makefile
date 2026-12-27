@@ -5,7 +5,7 @@ UNIT_DIR := $(PREFIX)/.config/systemd/user
 
 # The modules of the other platform do not build here; flake.nix has the same lists.
 ifeq ($(shell uname),Darwin)
-OTHER := sway
+OTHER := scratchpad sway
 else
 OTHER := calendar display-lock mail slack spaceman
 endif
