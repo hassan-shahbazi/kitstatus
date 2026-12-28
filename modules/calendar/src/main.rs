@@ -1,30 +1,18 @@
 //! How many timed events are left today, coloured by the time to the next one. A click opens that event.
 
-use std::io;
+#[cfg_attr(target_os = "macos", path = "macos.rs")]
+#[cfg_attr(not(target_os = "macos"), path = "linux.rs")]
+mod platform;
+
+use std::io::ErrorKind;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use module::{counted, level, Block, Due, Level, Module};
+use module::{counted, level, Block, Due, Level, Module, DIM};
 
 const CALENDAR: char = '\u{f073}'; // nf-fa calendar
 
-// Today's remaining timed events, one "start-epoch<TAB>event id" line each. Reads through kitty's calendar
-// permission (Privacy & Security > Calendars), since kitty starts the bar.
-const EVENTS_JS: &str = r#"
-ObjC.import("EventKit");
-const s = $.EKEventStore.alloc.init, now = $.NSDate.date;
-const end = $.NSCalendar.currentCalendar.dateBySettingHourMinuteSecondOfDateOptions(23, 59, 59, now, 0);
-const evs = ObjC.unwrap(s.eventsMatchingPredicate(s.predicateForEventsWithStartDateEndDateCalendars(now, end, s.calendarsForEntityType(0)))) || [];
-evs.filter(e => !e.allDay && e.startDate.timeIntervalSinceDate(now) > 0)
-   .map(e => e.startDate.timeIntervalSince1970 + "\t" + e.eventIdentifier.js).join("\n")
-"#;
-
-/// (start, EventKit id)
+/// (start, what the platform opens it with: EventKit id on macOS, a link or "" on Linux)
 type Event = (f64, String);
-
-fn events() -> io::Result<Vec<Event>> {
-    let out = module::output("osascript", &["-l", "JavaScript", "-e", EVENTS_JS])?;
-    Ok(parse(&out))
-}
 
 /// The events by start time.
 fn parse(out: &str) -> Vec<Event> {
@@ -46,7 +34,9 @@ fn now() -> f64 {
 }
 
 struct Calendar {
+    source: platform::Source,
     events: Vec<Event>,
+    read: bool,
     due: Due,
 }
 
@@ -55,25 +45,29 @@ impl Module for Calendar {
         // The minutes left are counted on every update; the calendar itself is read every 10 minutes.
         if self.due.passed() {
             self.due.after(600);
-            if let Ok(events) = events() {
-                self.events = events;
+            match self.source.events() {
+                Ok(events) => (self.events, self.read) = (events, true),
+                // Repeated wrong logins can lock the account.
+                Err(e) if e.kind() == ErrorKind::PermissionDenied => self.due.after(1800),
+                Err(_) => self.due.after(60),
             }
+        }
+        // Without a first read, a count of 0 would look like an empty day.
+        if !self.read && cfg!(not(target_os = "macos")) {
+            return vec![Block::new(DIM, CALENDAR), Block::new(DIM, "?").joined()];
         }
         let (level, left) = next_event(&self.events, now());
         counted(CALENDAR, &[(left.to_string(), level)])
     }
 
-    /// Calendar's ical://ekevent URL opens an event by its EventKit id; it is not documented.
     fn click(&mut self, _: &str) {
-        match self.events.iter().find(|e| e.0 > now()) {
-            Some((_, id)) => module::spawn("open", &[&format!("ical://ekevent/{id}?method=show&options=more")]),
-            None => module::spawn("open", &["-a", "Calendar"]),
-        }
+        self.source.open(self.events.iter().find(|e| e.0 > now()));
     }
 }
 
 fn main() {
-    module::run(Calendar { events: Vec::new(), due: Due::now() }, Duration::from_secs(2));
+    let calendar = Calendar { source: platform::Source::new(), events: Vec::new(), read: false, due: Due::now() };
+    module::run(calendar, Duration::from_secs(2));
 }
 
 #[cfg(test)]
@@ -88,5 +82,10 @@ mod tests {
         assert_eq!(next_event(&events, 500.0), (Level::Crit, 3)); // 8 min left
         assert_eq!(next_event(&events, 1001.0), (Level::Ok, 1)); // 150 min left
         assert_eq!(next_event(&events, 20000.0), (Level::Ok, 0));
+    }
+
+    #[test]
+    fn empty_link_is_kept() {
+        assert_eq!(parse("5\t\n6\thttps://x\n"), vec![(5.0, String::new()), (6.0, "https://x".to_string())]);
     }
 }

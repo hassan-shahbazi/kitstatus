@@ -7,7 +7,7 @@ UNIT_DIR := $(PREFIX)/.config/systemd/user
 ifeq ($(shell uname),Darwin)
 OTHER := scratchpad sway
 else
-OTHER := calendar display-lock slack spaceman
+OTHER := display-lock slack spaceman
 endif
 CRATES := --workspace $(addprefix --exclude ,$(OTHER))
 
@@ -24,6 +24,7 @@ install: ## Install the bar and its modules; keeps an existing config
 	@install -m 755 kitstatus "$(PREFIX)/.local/bin"
 	@for f in config.json kitty/panel.conf; do [ -e "$(CONFIG_DIR)/$${f##*/}" ] || install -m 644 "$$f" "$(CONFIG_DIR)"; done
 ifneq ($(shell uname),Darwin)
+	@install -m 755 modules/calendar/calendar-events.py "$(LIBEXEC)/calendar-events"
 	@mkdir -p "$(UNIT_DIR)"
 	@install -m 644 kitstatus.service "$(UNIT_DIR)"
 endif
@@ -34,3 +35,6 @@ uninstall: ## Remove the bar and its modules; keeps the config
 
 test: ## Run the unit tests of this platform's modules
 	@cargo test --locked $(CRATES)
+ifneq ($(shell uname),Darwin)
+	@python3 modules/calendar/test_calendar_events.py
+endif

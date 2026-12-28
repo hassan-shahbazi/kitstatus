@@ -29,7 +29,13 @@
             ];
           };
           cargoLock.lockFile = ./Cargo.lock;
-          buildInputs = [ pkgs.bash ]; # for the shebang of the kitstatus script
+          # bash is for the shebang of the kitstatus script, python for that of calendar-events
+          buildInputs = [
+            pkgs.bash
+          ]
+          ++ pkgs.lib.optional (!pkgs.stdenv.hostPlatform.isDarwin) (
+            pkgs.python3.withPackages (p: [ p.recurring-ical-events ])
+          );
           # The modules of the other platform do not build here; the Makefile has the same lists.
           cargoBuildFlags = [
             "--workspace"
@@ -42,7 +48,6 @@
               ]
             else
               [
-                "calendar"
                 "display-lock"
                 "slack"
                 "spaceman"
@@ -54,6 +59,9 @@
             mkdir -p $out/libexec
             mv $out/bin $out/libexec/kitstatus
             install -Dm755 kitstatus $out/bin/kitstatus
+          ''
+          + pkgs.lib.optionalString (!pkgs.stdenv.hostPlatform.isDarwin) ''
+            install -Dm755 modules/calendar/calendar-events.py $out/libexec/kitstatus/calendar-events
           '';
           meta.mainProgram = "kitstatus";
         };
@@ -68,6 +76,7 @@
             rustfmt
             gnumake
             shellcheck
+            (python3.withPackages (p: [ p.recurring-ical-events ]))
           ];
         };
       });

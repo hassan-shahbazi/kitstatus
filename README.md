@@ -113,6 +113,7 @@ A colour is a palette index from 0 to 255, which follows the Kitty theme, or `"#
 | `agents KITTEN` | both | Working and blocked [kitcrew](https://github.com/hassan-shahbazi/kitcrew) masters | Focus the main Kitty |
 | `battery` | both | Battery percent and charging | |
 | `calendar` | macOS | Events left today | Open the next event |
+| `calendar COMMAND [CLICK]` | Linux | Timed events left today from an iCal address, `?` until the first read | Open the next event's link, else run the shell command CLICK |
 | `check SECONDS ICON COMMAND` | both | ICON in green while the shell command COMMAND succeeds, in red while it fails | |
 | `clock FORMAT` | both | Time in a strftime format | Open Calendar on macOS |
 | `command SECONDS SHOW [CLICK]` | both | First line that the shell command SHOW prints | Run the shell command CLICK |
@@ -142,15 +143,18 @@ A colour is a palette index from 0 to 255, which follows the Kitty theme, or `"#
 
 `GH`, `KITTEN` and `PACTL` are the paths of those programs. On Linux `docker` reads the rootless socket `$XDG_RUNTIME_DIR/docker.sock`.
 
-### The password of `mail`
+### Credentials of `mail` and `calendar`
 
-`COMMAND` is the path of an executable, without arguments, that prints the IMAP password. The module runs it on every read and stores nothing, so kitstatus does not know where the password lives: a keyring, `pass`, a file. `config.json` can be world-readable, so the password itself does not belong there. It goes to curl through stdin and never into its arguments. An empty output means no password, and the module shows `?`.
+`COMMAND` is the path of an executable, without arguments, that prints the secret: the IMAP password for `mail`, the iCal address for `calendar`. A calendar address works like a password, since anyone who has it can read the calendar. The module runs it on every read and stores nothing, so kitstatus does not know where the secret lives: a keyring, `pass`, a file. `config.json` can be world-readable, so the secret itself does not belong there. A secret goes to curl and the helper through stdin and never into their arguments. An empty output means no secret, and the module shows `?`.
 
 ```json
 ["mail", "imaps://imap.gmail.com", "me@example.com", "/home/me/.local/bin/mail-password", "foot -e aerc"]
+["calendar", "/home/me/.local/bin/calendar-address", "xdg-open https://calendar.google.com"]
 ```
 
 `mail` reads the count with `curl` every 60 s. When the server refuses the login (curl exit code 67), it waits 30 minutes, because repeated wrong logins can lock the account. A Gmail account needs an app password.
+
+`calendar` runs the helper `calendar-events` from the directory of its own program. It needs Python with `recurring-ical-events`, which handles repeats, exceptions and time zones, and reads the calendar every 10 minutes. An address such as `https://me%40example.com:password@example.com/calendar.ics` logs in with that user and password, both percent-encoded. A refused login waits 30 minutes, as in `mail`. A link opens only when it is a single `https://` token from the event's `X-GOOGLE-CONFERENCE` or `URL`.
 
 ### Examples for `command`
 
