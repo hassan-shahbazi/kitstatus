@@ -1,26 +1,9 @@
-//! Mail's unread count, hidden while Mail is not running. A click opens Mail.
+//! The unread mails of an inbox. A click opens the mail client on macOS and runs a shell command on Linux.
 
-use std::time::Duration;
-
-use module::{counted, Block, Level, Module};
-
-const MAIL: char = '\u{f0e0}'; // nf-fa envelope
-// The unified inbox, without starting Mail when it is not running.
-const UNREAD: &str = "if application \"Mail\" is running then tell application \"Mail\" to get unread count of inbox";
-
-struct Mail;
-
-impl Module for Mail {
-    fn blocks(&mut self) -> Vec<Block> {
-        let unread = module::output("osascript", &["-e", UNREAD]).ok().and_then(|s| s.trim().parse::<u64>().ok());
-        unread.map(|n| counted(MAIL, &[(n.to_string(), Level::Warn)])).unwrap_or_default()
-    }
-
-    fn click(&mut self, _: &str) {
-        module::spawn("open", &["-a", "Mail"]);
-    }
-}
+#[cfg_attr(target_os = "macos", path = "macos.rs")]
+#[cfg_attr(not(target_os = "macos"), path = "linux.rs")]
+mod platform;
 
 fn main() {
-    module::run(Mail, Duration::from_secs(60));
+    platform::main();
 }

@@ -222,12 +222,25 @@ pub fn spawn(cmd: &str, args: &[&str]) {
 
 /// The command's stdout; a command still running after 10 s is killed and is an error.
 pub fn output(cmd: &str, args: &[&str]) -> io::Result<String> {
+    Ok(exec(cmd, args, "")?.1)
+}
+
+/// The exit code (-1 after a signal) and stdout of a command that reads `input` on stdin, with the limit of `output`.
+pub fn output_with_stdin(cmd: &str, args: &[&str], input: &str) -> io::Result<(i32, String)> {
+    exec(cmd, args, input)
+}
+
+fn exec(cmd: &str, args: &[&str], input: &str) -> io::Result<(i32, String)> {
     let mut child = Command::new(cmd)
         .args(args)
-        .stdin(Stdio::null())
+        .stdin(if input.is_empty() { Stdio::null() } else { Stdio::piped() })
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
         .spawn()?;
+    if let Some(mut stdin) = child.stdin.take() {
+        // A child that exits before reading all of it is the child's result to report.
+        let _ = stdin.write_all(input.as_bytes());
+    }
     let mut out = child.stdout.take().expect("piped");
     // Non-blocking, so the pipe is drained while waiting and a full pipe cannot stall the child.
     unsafe { libc::fcntl(out.as_raw_fd(), libc::F_SETFL, libc::O_NONBLOCK) };
@@ -246,8 +259,8 @@ pub fn output(cmd: &str, args: &[&str]) -> io::Result<String> {
         }
         std::thread::sleep(Duration::from_millis(10));
     }
-    child.wait()?;
-    Ok(String::from_utf8_lossy(&buf).into_owned())
+    let status = child.wait()?;
+    Ok((status.code().unwrap_or(-1), String::from_utf8_lossy(&buf).into_owned()))
 }
 
 /// Opens a link in the browser. On Linux a browser started from here would end with the bar, so systemd starts it.

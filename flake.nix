@@ -44,7 +44,6 @@
               [
                 "calendar"
                 "display-lock"
-                "mail"
                 "slack"
                 "spaceman"
               ]

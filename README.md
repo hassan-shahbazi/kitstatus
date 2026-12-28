@@ -125,6 +125,7 @@ A colour is a palette index from 0 to 255, which follows the Kitty theme, or `"#
 | `keyboard` | macOS | Keyboard language | Next layout |
 | `keyboard NAME=TEXT...` | Linux | TEXT for the active Sway layout NAME | Next layout |
 | `mail` | macOS | Unread mails | Open Mail |
+| `mail URL USER COMMAND [CLICK]` | Linux | Unread mails of an IMAP inbox, `?` while it cannot be read | Run the shell command CLICK |
 | `memory` | both | Memory in use | |
 | `pull-requests GH` | both | Your failed and ready pull requests on GitHub | Open the inbox |
 | `remote-control COMMAND` | both | State that `COMMAND status` prints: on, connecting, failed or off | Run `COMMAND toggle` |
@@ -140,6 +141,16 @@ A colour is a palette index from 0 to 255, which follows the Kitty theme, or `"#
 | `vpn tailscale` | Linux | Whether Tailscale is connected, and its exit node | Connect or disconnect |
 
 `GH`, `KITTEN` and `PACTL` are the paths of those programs. On Linux `docker` reads the rootless socket `$XDG_RUNTIME_DIR/docker.sock`.
+
+### The password of `mail`
+
+`COMMAND` is the path of an executable, without arguments, that prints the IMAP password. The module runs it on every read and stores nothing, so kitstatus does not know where the password lives: a keyring, `pass`, a file. `config.json` can be world-readable, so the password itself does not belong there. It goes to curl through stdin and never into its arguments. An empty output means no password, and the module shows `?`.
+
+```json
+["mail", "imaps://imap.gmail.com", "me@example.com", "/home/me/.local/bin/mail-password", "foot -e aerc"]
+```
+
+`mail` reads the count with `curl` every 60 s. When the server refuses the login (curl exit code 67), it waits 30 minutes, because repeated wrong logins can lock the account. A Gmail account needs an app password.
 
 ### Examples for `command`
 
