@@ -8,9 +8,6 @@ use serde_json::Value;
 
 const PULL_REQUEST: char = '\u{f02a4}'; // nf-md github
 const GREEN: Level = Level::Tint(Color::Palette(2));
-// On Linux a browser started from here would end with the bar, so systemd starts it.
-const OPEN: &[&str] =
-    if cfg!(target_os = "macos") { &["open"] } else { &["systemd-run", "--user", "--quiet", "xdg-open"] };
 const QUERY: &str = "query{viewer{pullRequests(states:OPEN,first:100){nodes{isDraft reviewDecision mergeStateStatus \
     commits(last:1){nodes{commit{statusCheckRollup{state}}}}}}}}";
 
@@ -29,7 +26,7 @@ impl Module for PullRequests {
     }
 
     fn click(&mut self, _: &str) {
-        module::spawn(OPEN[0], &[&OPEN[1..], &["https://github.com/pulls/inbox"]].concat());
+        module::open("https://github.com/pulls/inbox");
     }
 }
 

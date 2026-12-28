@@ -250,6 +250,15 @@ pub fn output(cmd: &str, args: &[&str]) -> io::Result<String> {
     Ok(String::from_utf8_lossy(&buf).into_owned())
 }
 
+/// Opens a link in the browser. On Linux a browser started from here would end with the bar, so systemd starts it.
+pub fn open(url: &str) {
+    if cfg!(target_os = "macos") {
+        spawn("open", &[url]);
+    } else {
+        spawn("systemd-run", &["--user", "--quiet", "xdg-open", url]);
+    }
+}
+
 /// The command's stdout as JSON; Null when it fails.
 pub fn json_output(cmd: &str, args: &[&str]) -> Value {
     output(cmd, args).ok().and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default()
